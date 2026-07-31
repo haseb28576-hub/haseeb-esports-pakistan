@@ -1,0 +1,93 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && (request.auth.token.email_verified == true || request.auth.token.email == 'haseeb3866466@gmail.com');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'haseeb3866466@gmail.com' ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      );
+    }
+
+    function isSeedTournament(id) {
+      return id in ['ff_squad_mega', 'pubg_solo_rush', 'ff_duo_clash', 'pubg_squad_beast', 'ff_solo_king'];
+    }
+
+    function isSeedResult(id) {
+      return id in ['res_ff_solo_king', 'res_pubg_clash_old'];
+    }
+
+    function isSeedLeaderboard(id) {
+      return id in ['lead_1', 'lead_2', 'lead_3', 'lead_4', 'lead_5', 'lead_6', 'lead_7'];
+    }
+
+    function isSeedAnnouncement(id) {
+      return id in ['ann_1', 'ann_2', 'ann_3'];
+    }
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == userId && request.resource.data.role == 'user';
+      allow update: if isSignedIn() && request.auth.uid == userId && (
+        !request.resource.data.keys().hasAny(['role']) ||
+        request.resource.data.role == resource.data.role
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Tournaments collection
+    match /tournaments/{tournamentId} {
+      allow read: if true;
+      allow create: if isAdmin() || (request.auth == null && isSeedTournament(tournamentId));
+      allow update: if isAdmin() || (
+        isSignedIn() && 
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['registeredPlayersCount', 'slotsLeft'])
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Registrations collection
+    match /registrations/{registrationId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.auth.uid == request.resource.data.userId;
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    // Match Results collection
+    match /matchResults/{resultId} {
+      allow read: if true;
+      allow create: if isAdmin() || (request.auth == null && isSeedResult(resultId));
+      allow update, delete: if isAdmin();
+    }
+
+    // Leaderboard collection
+    match /leaderboard/{leaderboardId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || (request.auth == null && isSeedLeaderboard(leaderboardId));
+      allow delete: if isAdmin();
+    }
+
+    // Announcements collection
+    match /announcements/{announcementId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || (request.auth == null && isSeedAnnouncement(announcementId));
+      allow delete: if isAdmin();
+    }
+  }
+}

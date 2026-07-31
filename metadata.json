@@ -1,0 +1,6 @@
+{
+  "name": "Haseeb Esports Pakistan",
+  "description": "Modern esports tournament platform in Pakistan supporting Free Fire and PUBG Mobile tournaments with payment verification, results, and leaderboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

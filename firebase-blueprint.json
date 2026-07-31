@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "Tournament": {
+      "title": "Tournament",
+      "description": "An esports tournament definition",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "game": { "type": "string", "enum": ["Free Fire", "PUBG Mobile"] },
+        "mode": { "type": "string", "enum": ["Solo", "Duo", "Squad"] },
+        "dateTime": { "type": "string" },
+        "entryFee": { "type": "number" },
+        "prizePool": { "type": "number" },
+        "image": { "type": "string" },
+        "status": { "type": "string", "enum": ["upcoming", "ongoing", "completed"] },
+        "roomId": { "type": "string" },
+        "roomPassword": { "type": "string" },
+        "registeredPlayersCount": { "type": "number" },
+        "maxPlayers": { "type": "number" },
+        "slotsLeft": { "type": "number" },
+        "map": { "type": "string" },
+        "rules": { "type": "array" }
+      },
+      "required": ["id", "title", "game", "mode", "dateTime", "entryFee", "prizePool", "image", "status", "maxPlayers", "registeredPlayersCount", "slotsLeft", "map"]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "A player or squad registration for a tournament",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "tournamentId": { "type": "string" },
+        "tournamentTitle": { "type": "string" },
+        "game": { "type": "string" },
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "phone": { "type": "string" },
+        "gameUid": { "type": "string" },
+        "teamName": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "trxId": { "type": "string" },
+        "screenshotUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["id", "tournamentId", "tournamentTitle", "game", "userId", "fullName", "phone", "gameUid", "paymentMethod", "trxId", "status", "timestamp"]
+    },
+    "MatchResult": {
+      "title": "MatchResult",
+      "description": "Results and standings of a completed tournament",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "tournamentId": { "type": "string" },
+        "tournamentTitle": { "type": "string" },
+        "game": { "type": "string" },
+        "dateTime": { "type": "string" },
+        "winners": { "type": "array" }
+      },
+      "required": ["id", "tournamentId", "tournamentTitle", "game", "dateTime", "winners"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "A global leaderboard entry for a player/clan",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "teamName": { "type": "string" },
+        "matchesPlayed": { "type": "number" },
+        "wins": { "type": "number" },
+        "totalKills": { "type": "number" },
+        "points": { "type": "number" }
+      },
+      "required": ["id", "name", "teamName", "matchesPlayed", "wins", "totalKills", "points"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "A system announcement/alert broadcast",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "dateTime": { "type": "string" }
+      },
+      "required": ["id", "title", "content", "dateTime"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "A user's profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "admin"] }
+      },
+      "required": ["uid", "email", "displayName", "role"]
+    }
+  },
+  "firestore": {
+    "tournaments/{tournamentId}": {
+      "schema": "Tournament",
+      "description": "Collections of tournaments hosted on Haseeb Esports"
+    },
+    "registrations/{registrationId}": {
+      "schema": "Registration",
+      "description": "Collections of registrations submitted by players"
+    },
+    "matchResults/{resultId}": {
+      "schema": "MatchResult",
+      "description": "Collections of completed tournament results"
+    },
+    "leaderboard/{leaderboardId}": {
+      "schema": "LeaderboardEntry",
+      "description": "Collections of global leaderboard statistics"
+    },
+    "announcements/{announcementId}": {
+      "schema": "Announcement",
+      "description": "Collections of live broadcast alerts"
+    },
+    "users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Collections of user profile accounts"
+    }
+  }
+}
